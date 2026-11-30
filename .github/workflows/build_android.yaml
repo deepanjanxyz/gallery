@@ -92,11 +92,29 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Set up Android SDK and accept licenses
-        uses: android-actions/setup-android@v3
+      - name: Resolve sdkmanager
+        id: sdk
+        run: |
+          sdkmanager="$(command -v sdkmanager || true)"
+          if [ -z "$sdkmanager" ]; then
+            for candidate in "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager \
+                             "$ANDROID_SDK_ROOT"/cmdline-tools/*/bin/sdkmanager; do
+              if [ -x "$candidate" ]; then sdkmanager="$candidate"; break; fi
+            done
+          fi
+          if [ -z "$sdkmanager" ]; then
+            echo "sdkmanager not found; ANDROID_HOME=$ANDROID_HOME"
+            ls "$ANDROID_HOME/cmdline-tools" 2>/dev/null || true
+            exit 1
+          fi
+          echo "sdkmanager=$sdkmanager"
+          echo "sdkmanager=$sdkmanager" >> "$GITHUB_OUTPUT"
+
+      - name: Accept SDK licenses
+        run: yes | "${{ steps.sdk.outputs.sdkmanager }}" --licenses > /dev/null || true
 
       - name: Install Android SDK Platform 37
-        run: echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-37.0"
+        run: yes | "${{ steps.sdk.outputs.sdkmanager }}" "platforms;android-37.0"
 
       - name: Build release APK
         working-directory: ./Android/src
