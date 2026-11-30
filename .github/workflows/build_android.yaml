@@ -110,11 +110,17 @@ jobs:
           echo "sdkmanager=$sdkmanager"
           echo "sdkmanager=$sdkmanager" >> "$GITHUB_OUTPUT"
 
+      # `yes |` would fail the step under `set -o pipefail` once sdkmanager stops
+      # reading, so pipefail is turned off for these two steps.
       - name: Accept SDK licenses
-        run: yes | "${{ steps.sdk.outputs.sdkmanager }}" --licenses > /dev/null || true
+        run: |
+          set +o pipefail
+          yes | "${{ steps.sdk.outputs.sdkmanager }}" --licenses > /dev/null || true
 
       - name: Install Android SDK Platform 37
-        run: yes | "${{ steps.sdk.outputs.sdkmanager }}" "platforms;android-37.0"
+        run: |
+          set +o pipefail
+          yes | "${{ steps.sdk.outputs.sdkmanager }}" "platforms;android-37.0"
 
       - name: Build release APK
         working-directory: ./Android/src
