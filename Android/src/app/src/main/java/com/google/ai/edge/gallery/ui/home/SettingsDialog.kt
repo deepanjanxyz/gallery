@@ -20,6 +20,7 @@ import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
 import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -186,18 +187,23 @@ fun SettingsDialog(
                     //
                     // This is necessary to make other Activities launched from MainActivity to have
                     // the correct theme.
-                    val uiModeManager =
-                      context.applicationContext.getSystemService(Context.UI_MODE_SERVICE)
-                        as UiModeManager
-                    when (theme) {
-                      Theme.THEME_LIGHT ->
-                        uiModeManager.setApplicationNightMode(UiModeManager.MODE_NIGHT_NO)
-                      Theme.THEME_DARK ->
-                        uiModeManager.setApplicationNightMode(UiModeManager.MODE_NIGHT_YES)
-                      Theme.THEME_AUTO,
-                      Theme.THEME_UNSPECIFIED,
-                      Theme.UNRECOGNIZED ->
-                        uiModeManager.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
+                    // UiModeManager.setApplicationNightMode() was added in API 31 (Android 12).
+                    // Below that the app still applies the override through ThemeSettings, so
+                    // skip the system call instead of crashing with NoSuchMethodError.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                      val uiModeManager =
+                        context.applicationContext.getSystemService(Context.UI_MODE_SERVICE)
+                          as UiModeManager
+                      when (theme) {
+                        Theme.THEME_LIGHT ->
+                          uiModeManager.setApplicationNightMode(UiModeManager.MODE_NIGHT_NO)
+                        Theme.THEME_DARK ->
+                          uiModeManager.setApplicationNightMode(UiModeManager.MODE_NIGHT_YES)
+                        Theme.THEME_AUTO,
+                        Theme.THEME_UNSPECIFIED,
+                        Theme.UNRECOGNIZED ->
+                          uiModeManager.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
+                      }
                     }
                   },
                   checked = theme == selectedTheme,

@@ -22,10 +22,18 @@ import java.util.Locale
 /** Utility object for hardware and device detection. */
 object HardwareUtils {
 
+  /**
+   * Returns [Build.SOC_MODEL], or an empty string on Android 11 and below where the field does not
+   * exist. Reading the field directly below API 31 throws NoSuchFieldError, and because it is used
+   * as a default argument it would be evaluated on every call.
+   */
+  private fun socModelOrEmpty(): String =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Build.SOC_MODEL ?: "" else ""
+
   fun isOldMaliGpu(
     hardware: String = Build.HARDWARE,
     board: String = Build.BOARD,
-    socModel: String = Build.SOC_MODEL,
+    socModel: String = socModelOrEmpty(),
     device: String = Build.DEVICE,
     model: String = Build.MODEL,
   ): Boolean {
@@ -50,7 +58,7 @@ object HardwareUtils {
   fun isTensorG3OrHigher(
     hardware: String = Build.HARDWARE,
     board: String = Build.BOARD,
-    socModel: String = Build.SOC_MODEL,
+    socModel: String = socModelOrEmpty(),
     device: String = Build.DEVICE,
     model: String = Build.MODEL,
   ): Boolean {
