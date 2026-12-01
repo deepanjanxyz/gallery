@@ -2004,4 +2004,6 @@
   </plurals>
 
   <string name="model_import_default_display_name" translatable="true" description="Default display name pre-filled in the editable model name field of the import dialog when a model filename cannot be determined from the selected file or URL. [CHAR_LIMIT=40]">Imported model</string>
+  <!-- Shown when a gated Hugging Face model needs a token but this build has no OAuth client. -->
+  <string name="hf_sign_in_not_configured" translatable="true" description="Toast shown when Hugging Face sign-in is not set up in this build, telling the user to paste an access token in Settings instead.">Hugging Face sign-in isn\'t set up in this build. Add a Hugging Face access token in Settings, then download again.</string>
 </resources>
