@@ -22,6 +22,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.text.format.Formatter
+import android.widget.Toast
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResult
@@ -55,6 +56,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.ai.edge.gallery.R
+import com.google.ai.edge.gallery.common.ProjectConfig
 import com.google.ai.edge.gallery.data.DownloadAuthError
 import com.google.ai.edge.gallery.data.Model
 import com.google.ai.edge.gallery.ui.modelmanager.DownloadClickAction
@@ -309,6 +311,15 @@ internal constructor(
 
   /** Kicks off the authentication and token exchange flow. */
   private fun startTokenExchange() {
+    // A fork or self-built APK has no registered Hugging Face OAuth client, so opening the
+    // browser here only lands on an error page and the button looks dead. Point the user at the
+    // manual access token instead.
+    if (!ProjectConfig.isHuggingFaceConfigured) {
+      Log.w(TAG, "Hugging Face OAuth is not configured in this build; asking for a manual token.")
+      Toast.makeText(context, R.string.hf_sign_in_not_configured, Toast.LENGTH_LONG).show()
+      abortAccessRequest()
+      return
+    }
     val authRequest = modelManagerViewModel.getAuthorizationRequest()
     val authIntent = modelManagerViewModel.authService.getAuthorizationRequestIntent(authRequest)
     launchers?.auth?.launch(authIntent)
