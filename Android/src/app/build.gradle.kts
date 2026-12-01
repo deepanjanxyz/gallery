@@ -36,8 +36,8 @@ android {
     applicationId = "com.google.aiedge.gallery"
     minSdk = 29
     targetSdk = 37
-    versionCode = 54
-    versionName = "1.0.25"
+    versionCode = 55
+    versionName = "1.0.26"
 
     // Needed for HuggingFace auth workflows.
     // Use the scheme of the "Redirect URLs" in HuggingFace app.

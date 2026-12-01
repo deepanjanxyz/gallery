@@ -31,6 +31,16 @@ object ProjectConfig {
   // "build.gradle.kts".
   const val redirectUri = "REPLACE_WITH_YOUR_REDIRECT_URI_IN_HUGGINGFACE_APP"
 
+  /**
+   * Whether a real Hugging Face OAuth client is configured in this build.
+   *
+   * A fork or self-built APK ships with the placeholder values above, so the sign-in flow cannot
+   * complete: the browser opens the authorization endpoint with a client id that does not exist.
+   * Callers use this to offer the manual access token instead of a button that leads nowhere.
+   */
+  val isHuggingFaceConfigured: Boolean
+    get() = !clientId.startsWith("REPLACE_WITH_") && !redirectUri.startsWith("REPLACE_WITH_")
+
   // OAuth 2.0 Endpoints (Authorization + Token Exchange)
   private const val authEndpoint = "https://huggingface.co/oauth/authorize"
   private const val tokenEndpoint = "https://huggingface.co/oauth/token"
